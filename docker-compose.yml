@@ -1,0 +1,53 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ai-bridge
+    deploy:
+      resources:
+        limits:
+          cpus: "5"
+          memory: 12G
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: ollama-init
+    networks:
+      - ai-bridge
+    depends_on:
+      - ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    entrypoint: /bin/sh
+    command:
+      - "-c"
+      - |
+        echo "Väntar på servern..."
+        until ollama list > /dev/null 2>&1; do sleep 2; done
+
+        echo "Laddar ner Llama 3.2 (för snabbhet)..."
+        ollama pull llama3.2
+
+        echo "Laddar ned Llama 3.1 (för språk)..."
+        ollama pull llama3.1
+
+        echo "Alla modeller är redo!"
+    restart: "no"
+
+networks:
+  ai-bridge:
+    external: true
+
+volumes:
+  ollama_data:
