@@ -6,6 +6,8 @@ services:
       - ollama_data:/root/.ollama
     networks:
       - ai-bridge
+    environment:
+      - OLLAMA_NUM_PARALLEL=1
     deploy:
       resources:
         limits:
